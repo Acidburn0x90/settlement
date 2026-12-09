@@ -68,3 +68,4 @@ secrets/
 # Tooling & Knowledge Graphs
 graphify-out/
 .local-context/
+.nexus/

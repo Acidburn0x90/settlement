@@ -37,12 +37,13 @@ Primary reference: [Minecraft Settlement Mod Research Roadmap.md](Minecraft%20Se
 - Always call `setDirty()` after mutating `SavedData` and `chunk.setUnsaved(true)` after mutating chunk `DataAttachments` in place.
 - Enforce `sim.core` purity: never leak Minecraft classes into `com.settlement.sim.core`.
 
-## Collaboration & Agent Role
-- **User-Led Logic & Flow:** The developer writes core domain/gameplay flow and simulation logic themselves.
-- **Agent Role (Guidance + Performance/Security):** Agents handle **guidance, architecture review, debugging insight, and any performance, TPS, overflow, or security hardening** (plus test suites when requested).
-- **Phase-Gate Evaluation:** At the end of every phase (Phases 0–5), run a full `code-reviewer` + security/performance audit before advancing to the next phase.
-- **Research Grounding:** Proactively search and cite established research in game theory, medieval history, sociology, urban morphology, and historical traditions to keep simulation mechanics realistic and grounded in proven methods.
-- **GitHub Workflow:** Work via feature branches (`feat/phase-0-...`), Pull Requests targeting `main`, and GitHub Issues/Milestones.
+## Autonomous Implementation & Verification Rules
+- **Full Autonomous Ownership:** Implement core domain simulation (`com.settlement.sim.core.*`), NeoForge 26.1 adapters (`com.settlement.mc.*`), data/resources, and JUnit 5 test suites end-to-end across Phases 0–5 (`SPEC.md` and `tasks/todo.md`).
+- **Hexagonal TDD Order:** Write/update JUnit 5 tests first, implement pure Java 25 logic in `sim.core` (zero `net.minecraft.*` or `net.neoforged.*` imports), run `./gradlew test --no-daemon` (`Exit 0`), and then wire thin `mc.*` adapters (`./gradlew build --no-daemon`).
+- **NeoForge 26.1 Classpath Truth:** Never guess Minecraft `26.1` or NeoForge `26.1.0.19-beta` signatures; inspect resolved jars in `~/.gradle/caches/` with `javap` before coding unfamiliar `mc.*` hooks.
+- **Checklist Discipline:** Mark an item `[x]` in `tasks/todo.md` only after `./gradlew test --no-daemon` passes (`Exit 0`).
+- **Research Grounding:** Ground simulation mechanics in [Minecraft Settlement Mod Research Roadmap.md](Minecraft%20Settlement%20Mod%20Research%20Roadmap.md) and established game theory/urban morphology literature.
+- **GitHub Workflow:** Work via feature branches (`feat/phase-X-...`) and clean atomic commits targeting `main`.
 
 ## Getting Started (Collaborators & IDE Setup)
 1. **Clone & Verify:** `git clone https://github.com/Acidburn0x90/settlement.git` and run `./gradlew test --no-daemon` (Gradle `9.2.0` + Foojay `1.0.0` auto-provisions Java `25`).
