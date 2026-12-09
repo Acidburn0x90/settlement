@@ -1,3 +1,6 @@
 {
-  "pack.settlement.description": "Settlement Mod Resources"
+  "pack.settlement.description": "Settlement Mod Resources",
+  "item.settlement.debug_wand": "Settlement Debug Wand",
+  "entity.settlement.granary_keeper": "Granary Keeper",
+  "activity.settlement.work": "Settlement Work"
 }

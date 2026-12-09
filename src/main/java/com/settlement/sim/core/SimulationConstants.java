@@ -19,6 +19,9 @@ public final class SimulationConstants {
     /** Number of economic and AI shifts in one Minecraft day (6,000 ticks each). */
     public static final int SHIFTS_PER_DAY = 4;
 
+    /** Minecraft ticks in one economic/AI shift. */
+    public static final int TICKS_PER_SHIFT = 6_000;
+
     /** Number of Minecraft days in each of the four seasons. */
     public static final int DAYS_PER_SEASON = 25;
 

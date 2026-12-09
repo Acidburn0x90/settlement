@@ -10,27 +10,27 @@
 ## Phase 1: World Persistence, Chunk Attachments & Terrain Scanner
 - [x] Implement `WorldLedgerSavedData` (`SavedDataType` + `Codec`) in `com.settlement.mc.persistence`
 - [x] Attach per-chunk soil fertility and experience counters via `DataAttachments` (`chunk.markUnsaved()`)
-- [ ] Implement `scanColumnSlope(x, z)` and 4-neighbor von Neumann connected-area scan ($\Delta y \le 1$)
-- [ ] Create debug wand item to evaluate and mark a 32x32 build footprint (`setBlock(..., 3)`)
+- [x] Implement `scanColumnSlope(x, z)` and 4-neighbor von Neumann connected-area scan ($\Delta y \le 1$)
+- [x] Create debug wand item to evaluate and mark a 32x32 build footprint (`setBlock(..., 3)`)
 
 ## Phase 2: Room Flood-Fill, Task Reservation & First Villager Brain Hook
-- [ ] Implement bounded BFS `validateRoomFloodFill(doorPos)` (max 512 air blocks)
-- [ ] Implement `TaskBoard` with atomic target reservation (`Map<BlockPos, UUID>`)
-- [ ] Register custom `MemoryModuleType`, `PoiManager` POI, and `BehaviorControl` injected into vanilla `Villager` `Brain`
-- [ ] Connect `UtilityScorer` (`Eat` vs `TendCrop` vs `StoreHarvest`)
+- [x] Implement bounded BFS `validateRoomFloodFill(doorPos)` (max 512 air blocks)
+- [x] Implement `TaskBoard` with atomic target reservation (`Map<BlockPos, UUID>`)
+- [x] Register custom `MemoryModuleType`, `PoiManager` POI, and `BehaviorControl` injected into vanilla `Villager` `Brain`
+- [x] Connect `UtilityScorer` (`Eat` vs `TendCrop` vs `StoreHarvest`)
 
 ## Phase 3: Burgage Plots, Backyard Economy & Safe Physical Builder
-- [ ] Model `Plot` (`DwellingZone` + `ExtensionYard`) with `BurgageCycle` (`INSTITUTIVE`, `REPLETIVE`, `CLIMAX`, `FALLOW`)
-- [ ] Tie plot geometry to household output rules and dynamic soil yield curves
-- [ ] Implement physical builder `BehaviorControl` (pre-clear foliage/liquid, bottom-up layers, stuck-watchdog)
+- [x] Model `Plot` (`DwellingZone` + `ExtensionYard`) with `BurgageCycle` (`INSTITUTIVE`, `REPLETIVE`, `CLIMAX`, `FALLOW`)
+- [x] Tie plot geometry to household output rules and dynamic soil yield curves
+- [x] Implement physical builder `BehaviorControl` (pre-clear foliage/liquid, bottom-up layers, stuck-watchdog)
 
 ## Phase 4: ACO Desire-Line Roads, Fringe Belts & Demographic Growth
-- [ ] Implement 2D `PheromoneGrid` and virtual ACO pathwalkers ($\beta$, $\gamma$, $s_R$)
-- [ ] Upgrade high-pheromone tiles to dirt/gravel/cobble paths with pathfinding malus tuning and walk speed bonus
-- [ ] Compute Space Syntax street connectivity for central land values and fringe-belt placement
-- [ ] Add contour-hugging farm flood-fill and Leslie demographic cohorts
+- [x] Implement 2D `PheromoneGrid` and virtual ACO pathwalkers ($\beta$, $\gamma$, $s_R$)
+- [x] Upgrade high-pheromone tiles to dirt/gravel/cobble paths with pathfinding malus tuning and walk speed bonus
+- [x] Compute Space Syntax street connectivity for central land values and fringe-belt placement
+- [x] Add contour-hugging farm flood-fill and Leslie demographic cohorts
 
 ## Phase 5: Performance Hardening, Offscreen Catch-Up & Multi-Town Trade
-- [ ] Add $x/n$ population-scaled `UtilityScorer` tick throttling and multi-phase pathfinding
-- [ ] Implement `lastSimulatedTick` elapsed-time offscreen catch-up math on chunk reload
-- [ ] Activate `SettlementNetwork` Gravity/XTENT trade flows, merchant routing, and scarcity-driven 26.1 villager trades
+- [x] Add $x/n$ population-scaled `UtilityScorer` tick throttling and multi-phase pathfinding
+- [x] Implement `lastSimulatedTick` elapsed-time offscreen catch-up math on chunk reload
+- [x] Activate `SettlementNetwork` Gravity/XTENT trade flows, merchant routing, and scarcity-driven 26.1 villager trades

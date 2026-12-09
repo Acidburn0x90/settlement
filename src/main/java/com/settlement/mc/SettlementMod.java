@@ -1,9 +1,18 @@
 package com.settlement.mc;
 
+import com.settlement.mc.ai.SettlementBrainInjector;
+import com.settlement.mc.ai.SettlementMemories;
+import com.settlement.mc.ai.SettlementPoiTypes;
+import com.settlement.mc.ai.SettlementProfessions;
+import com.settlement.mc.item.DebugWandItem;
+import com.settlement.mc.persistence.ChunkCatchUp;
 import com.settlement.mc.persistence.ChunkSoilAttachment;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -11,8 +20,8 @@ import org.slf4j.LoggerFactory;
  * Tier 1 NeoForge mod entrypoint for {@code settlement}.
  * <p>
  * Responsible only for registering deferred content (items, POIs, memory modules,
- * data attachments) and binding server lifecycle/tick listeners to the pure-Java
- * simulation core.
+ * professions, data attachments) and binding server lifecycle/tick listeners to the
+ * pure-Java simulation core.
  */
 @Mod(SettlementMod.MODID)
 public final class SettlementMod {
@@ -23,6 +32,13 @@ public final class SettlementMod {
     /** Shared SLF4J logger scoped to the {@code settlement} mod ID. */
     public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
 
+    /** Deferred item registration for optional player charter tools. */
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+
+    /** Debug wand evaluating and marking a 32x32 settlement build footprint. */
+    public static final DeferredItem<DebugWandItem> DEBUG_WAND =
+            ITEMS.registerItem("debug_wand", DebugWandItem::new);
+
     /**
      * Constructs the mod entrypoint; invoked automatically by NeoForge FML during mod loading.
      *
@@ -31,6 +47,17 @@ public final class SettlementMod {
      */
     public SettlementMod(IEventBus modEventBus, ModContainer modContainer) {
         ChunkSoilAttachment.ATTACHMENT_TYPES.register(modEventBus);
+        SettlementMemories.ATTACHMENT_TYPES.register(modEventBus);
+        SettlementMemories.MEMORY_MODULES.register(modEventBus);
+        SettlementPoiTypes.POI_TYPES.register(modEventBus);
+        SettlementProfessions.PROFESSIONS.register(modEventBus);
+        ITEMS.register(modEventBus);
+
+        NeoForge.EVENT_BUS.addListener(SettlementBrainInjector::onEntityJoin);
+        NeoForge.EVENT_BUS.addListener(SettlementBrainInjector::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(ChunkCatchUp::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(ChunkCatchUp::onServerTick);
+
         LOGGER.info("Initializing {} ({})", MODID, modContainer.getModInfo().getVersion());
     }
 }
