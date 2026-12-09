@@ -78,12 +78,13 @@ public final class MalthusianBalance {
             int members = household.getTotalMembers();
             totalPopulation = Math.addExact(totalPopulation, members);
 
-            // 1. Harvest based on active workers, season, and weather (0 during WINTER)
+            // 1. Harvest based on active workers, season, weather, and burgage plot yield (0 during WINTER)
             long harvest = Math.round(
                     household.getWorkers()
                             * SimulationConstants.BASE_HARVEST_PER_WORKER_PER_SHIFT
                             * seasonFactor
                             * weatherFactor
+                            * household.effectiveOutputMultiplier()
             );
 
             // 2. Household covers domestic seed & 1-day subsistence buffer first, then shares surplus

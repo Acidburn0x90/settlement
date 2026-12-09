@@ -1,5 +1,7 @@
 package com.settlement.sim.core.town;
 
+import java.util.Optional;
+
 /**
  * Output port for querying voxel terrain geometry and buildability.
  * <p>
@@ -10,13 +12,15 @@ package com.settlement.sim.core.town;
 public interface TerrainScannerPort {
 
     /**
-     * Computes the vertical slope gradient for a given column location.
+     * Scans the surface elevation and local vertical slope gradient at a world column.
      *
      * @param x the world X coordinate
      * @param z the world Z coordinate
-     * @return the local slope gradient value
+     * @return {@link Optional} containing {@link ColumnSlope} ({@code surfaceY} and non-negative
+     *         {@code slopeGradient}), or {@link Optional#empty()} if the column is unloaded,
+     *         void, or out of world bounds
      */
-    double scanColumnSlope(int x, int z);
+    Optional<ColumnSlope> scanColumnSlope(int x, int z);
 
     /**
      * Checks whether a region of given dimensions is suitable for construction.

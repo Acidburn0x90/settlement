@@ -2,6 +2,7 @@ package com.settlement.sim.core.town;
 
 import com.settlement.sim.core.SimulationConstants;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -14,7 +15,8 @@ import java.util.UUID;
  * Pure-Java domain model with zero Minecraft dependencies.
  */
 public class Household {
-    // TODO: Implement dwelling/plot reference in Phase 3
+    /** Optional burgage plot worked by this household (Phase 3). */
+    private Plot plot;
 
     /** Unique immutable identifier for this household. */
     private final UUID id;
@@ -244,5 +246,56 @@ public class Household {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Attaches the burgage plot worked by this household.
+     *
+     * @param plot plot to attach (must not be {@code null})
+     * @throws IllegalArgumentException if {@code plot} is {@code null}
+     */
+    public void attachPlot(Plot plot) {
+        if (plot == null) {
+            throw new IllegalArgumentException("plot must not be null");
+        }
+        this.plot = plot;
+    }
+
+    /** Detaches the household's current plot, if any. */
+    public void detachPlot() {
+        this.plot = null;
+    }
+
+    /**
+     * Returns the household's plot.
+     *
+     * @return attached plot, or empty when the household is landless
+     */
+    public Optional<Plot> getPlot() {
+        return Optional.ofNullable(this.plot);
+    }
+
+    /**
+     * Returns the household's effective agrarian output multiplier, incorporating plot geometry,
+     * soil fertility, slope, and burgage cycle. Landless households receive {@code 1.0}.
+     *
+     * @return output multiplier
+     */
+    public double effectiveOutputMultiplier() {
+        return this.plot == null ? 1.0 : this.plot.outputMultiplier();
+    }
+
+    /**
+     * Applies the household's effective plot multiplier to a base harvest.
+     *
+     * @param baseHarvest base units ({@code >= 0})
+     * @return adjusted harvest units
+     * @throws IllegalArgumentException if {@code baseHarvest < 0}
+     */
+    public long applyPlotYield(long baseHarvest) {
+        if (baseHarvest < SimulationConstants.ZERO_RESERVE) {
+            throw new IllegalArgumentException("baseHarvest must be >= 0");
+        }
+        return SoilYield.apply(baseHarvest, this.effectiveOutputMultiplier());
     }
 }
