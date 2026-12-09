@@ -87,6 +87,8 @@ public class WorldLedgerSavedData extends SavedData {
      */
     public static final Codec<WorldLedgerSavedData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.LONG.optionalFieldOf("schema_version", CURRENT_SCHEMA_VERSION).forGetter(sd -> sd.schemaVersion),
+            NON_NEGATIVE_LONG.optionalFieldOf("last_simulated_tick", 0L)
+                    .forGetter(sd -> sd.lastSimulatedTick),
             SETTLEMENT_CODEC.listOf().optionalFieldOf("settlements", List.of())
                     .forGetter(sd -> new ArrayList<>(sd.settlements.values()))
     ).apply(instance, WorldLedgerSavedData::new));
@@ -102,22 +104,25 @@ public class WorldLedgerSavedData extends SavedData {
 
     private final long schemaVersion;
     private final Map<UUID, Settlement> settlements = new LinkedHashMap<>();
+    private long lastSimulatedTick;
 
     /**
      * Default constructor invoked by {@link SavedDataType} when no ledger file exists yet.
      */
     public WorldLedgerSavedData() {
-        this(CURRENT_SCHEMA_VERSION, List.of());
+        this(CURRENT_SCHEMA_VERSION, 0L, List.of());
     }
 
     /**
      * Deserialization constructor invoked by {@link #CODEC}.
      *
-     * @param schemaVersion persisted ledger schema version
-     * @param loaded        deserialized settlements to index by {@link UUID}
+     * @param schemaVersion      persisted ledger schema version
+     * @param lastSimulatedTick  last fully simulated game tick
+     * @param loaded             deserialized settlements to index by {@link UUID}
      */
-    private WorldLedgerSavedData(long schemaVersion, List<Settlement> loaded) {
+    private WorldLedgerSavedData(long schemaVersion, long lastSimulatedTick, List<Settlement> loaded) {
         this.schemaVersion = schemaVersion;
+        this.lastSimulatedTick = Math.max(0L, lastSimulatedTick);
         for (int i = 0, n = loaded.size(); i < n; i++) {
             Settlement settlement = loaded.get(i);
             this.settlements.put(settlement.getId(), settlement);
@@ -173,5 +178,31 @@ public class WorldLedgerSavedData extends SavedData {
      */
     public long getSchemaVersion() {
         return this.schemaVersion;
+    }
+
+    /**
+     * Returns the last game tick for which every settlement was simulated.
+     *
+     * @return non-negative tick
+     */
+    public long getLastSimulatedTick() {
+        return this.lastSimulatedTick;
+    }
+
+    /**
+     * Advances the catch-up watermark without ever moving it backwards.
+     * <p>
+     * Marks the ledger dirty only when the tick actually changes.
+     *
+     * @param tick current game tick ({@code >= 0})
+     */
+    public void setLastSimulatedTick(long tick) {
+        if (tick < 0L) {
+            throw new IllegalArgumentException("tick must be >= 0");
+        }
+        if (tick > this.lastSimulatedTick) {
+            this.lastSimulatedTick = tick;
+            this.setDirty();
+        }
     }
 }

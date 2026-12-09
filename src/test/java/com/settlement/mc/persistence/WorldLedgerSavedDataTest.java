@@ -255,6 +255,25 @@ class WorldLedgerSavedDataTest {
         assertCodecParseReturnsError(negShifts, "settlement.total_shifts=-1");
     }
 
+    @Test
+    @DisplayName("lastSimulatedTick round-trips and only moves forward")
+    void lastSimulatedTickRoundTrip() {
+        WorldLedgerSavedData ledger = new WorldLedgerSavedData();
+        assertEquals(0L, ledger.getLastSimulatedTick());
+        ledger.setLastSimulatedTick(12_000L);
+        assertEquals(12_000L, ledger.getLastSimulatedTick());
+        assertTrue(ledger.isDirty());
+
+        ledger.setLastSimulatedTick(6_000L);
+        assertEquals(12_000L, ledger.getLastSimulatedTick(), "watermark must never move backwards");
+
+        WorldLedgerSavedData restored = WorldLedgerSavedData.CODEC
+                .parse(NbtOps.INSTANCE, WorldLedgerSavedData.CODEC.encodeStart(NbtOps.INSTANCE, ledger).getOrThrow())
+                .getOrThrow();
+        assertEquals(12_000L, restored.getLastSimulatedTick());
+        assertThrows(IllegalArgumentException.class, () -> ledger.setLastSimulatedTick(-1L));
+    }
+
     private static void assertCodecParseReturnsError(CompoundTag nbt, String caseName) {
         DataResult<WorldLedgerSavedData> result = assertDoesNotThrow(
                 () -> WorldLedgerSavedData.CODEC.parse(NbtOps.INSTANCE, nbt),

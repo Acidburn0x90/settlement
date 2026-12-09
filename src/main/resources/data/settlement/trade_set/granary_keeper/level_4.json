@@ -1,0 +1,5 @@
+{
+  "amount": 2.0,
+  "random_sequence": "settlement:trade_set/granary_keeper/level_4",
+  "trades": "#settlement:granary_keeper/level_4"
+}
