@@ -34,3 +34,4 @@
 - [x] Add $x/n$ population-scaled `UtilityScorer` tick throttling and multi-phase pathfinding
 - [x] Implement `lastSimulatedTick` elapsed-time offscreen catch-up math on chunk reload
 - [x] Activate `SettlementNetwork` Gravity/XTENT trade flows, merchant routing, and scarcity-driven 26.1 villager trades
+- [x] Implement WFC living-town solver, outward road planner, construction queue, outpost placer, and `/settlement` commands (209 tests passing)

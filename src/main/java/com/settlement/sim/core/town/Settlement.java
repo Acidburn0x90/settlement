@@ -81,6 +81,15 @@ public class Settlement {
     public BalanceOutcome advanceShift() {
         BalanceOutcome outcome = MalthusianBalance.tickShift(this.clock, this.households, this.stockpile, this.seed);
 
+        // Mature dependents into active workers on a steady cadence so growing towns stay productive
+        if (!this.households.isEmpty()
+                && this.clock.getTotalShifts() % SimulationConstants.WORKER_MATURATION_SHIFTS == 0L) {
+            Household candidate = this.mostDependentHousehold();
+            if (candidate != null) {
+                candidate.promoteDependentToWorker();
+            }
+        }
+
         // Distribute each new dependent to the smallest household so growth stays balanced
         if (outcome.populationDelta() > SimulationConstants.STALL_POPULATION_STEP && !this.households.isEmpty()) {
             for (int i = 0; i < outcome.populationDelta(); i++) {
@@ -99,6 +108,32 @@ public class Settlement {
 
         this.stage = outcome.recommendedStage();
         return outcome;
+    }
+
+    /**
+     * Synchronizes this settlement's population and stage upward to at least {@code targetStage}
+     * (used when a player manually evolves a settlement via the Charter Staff or commands).
+     *
+     * @param targetStage minimum stage to reach
+     */
+    public void ensureStageAtLeast(SettlementStage targetStage) {
+        if (targetStage == null) {
+            throw new IllegalArgumentException("targetStage must not be null");
+        }
+        int needed = targetStage.getMinPopulation() - this.getTotalPopulation();
+        if (needed > 0 && !this.households.isEmpty()) {
+            for (int i = 0; i < needed; i++) {
+                Household target = this.leastPopulatedHousehold();
+                target.addDependent();
+                if (i % 2 == 0) {
+                    target.promoteDependentToWorker();
+                }
+            }
+        }
+        this.stage = SettlementStage.forPopulation(this.getTotalPopulation());
+        if (this.stage.ordinal() < targetStage.ordinal()) {
+            this.stage = targetStage;
+        }
     }
 
     /**
@@ -150,6 +185,18 @@ public class Settlement {
             }
         }
         return smallest;
+    }
+
+    private Household mostDependentHousehold() {
+        Household best = null;
+        for (int i = 0, n = this.households.size(); i < n; i++) {
+            Household candidate = this.households.get(i);
+            if (candidate.getDependents() > 0
+                    && (best == null || candidate.getDependents() > best.getDependents())) {
+                best = candidate;
+            }
+        }
+        return best;
     }
 
     /**

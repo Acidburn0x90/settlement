@@ -97,6 +97,9 @@ public final class SimulationConstants {
     /** Population delta emitted when the settlement stalls at subsistence equilibrium. */
     public static final int STALL_POPULATION_STEP = 0;
 
+    /** Shift cadence at which one household dependent matures into an active worker. */
+    public static final long WORKER_MATURATION_SHIFTS = 2L;
+
     /** Safety cap on catch-up shifts per call (100 simulated years) to protect the server thread. */
     public static final long MAX_CATCHUP_SHIFTS = 40_000L;
 }

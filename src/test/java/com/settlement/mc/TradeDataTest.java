@@ -113,4 +113,19 @@ class TradeDataTest {
         assertEquals("minecraft:model", model.get("type").getAsString());
         assertEquals("settlement:item/debug_wand", model.get("model").getAsString());
     }
+
+    @Test
+    @DisplayName("granary_keeper 64x64 villager profession texture exists")
+    void granaryKeeperTextureExists() throws IOException {
+        Path tex = resourcesRoot().resolve("assets/settlement/textures/entity/villager/profession/granary_keeper.png");
+        assertTrue(Files.isRegularFile(tex), "Missing granary_keeper profession texture: " + tex);
+        byte[] bytes = Files.readAllBytes(tex);
+        assertTrue(bytes.length > 24);
+        int width = ((bytes[16] & 0xFF) << 24) | ((bytes[17] & 0xFF) << 16)
+                | ((bytes[18] & 0xFF) << 8) | (bytes[19] & 0xFF);
+        int height = ((bytes[20] & 0xFF) << 24) | ((bytes[21] & 0xFF) << 16)
+                | ((bytes[22] & 0xFF) << 8) | (bytes[23] & 0xFF);
+        assertEquals(64, width);
+        assertEquals(64, height);
+    }
 }

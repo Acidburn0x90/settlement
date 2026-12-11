@@ -84,9 +84,6 @@ public final class SettlementBrainInjector {
             if (!persistedCitizen) {
                 villager.setData(SettlementMemories.CITIZEN_ATTACHMENT, true);
             }
-            if (villager.getVillagerData().profession().is(VillagerProfession.NONE)) {
-                SettlementProfessions.assignGranaryKeeper(villager);
-            }
         }
     }
 

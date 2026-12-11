@@ -1,9 +1,11 @@
 package com.settlement.mc;
 
+import com.settlement.mc.adapter.SettlementConstructionQueue;
 import com.settlement.mc.ai.SettlementBrainInjector;
 import com.settlement.mc.ai.SettlementMemories;
 import com.settlement.mc.ai.SettlementPoiTypes;
 import com.settlement.mc.ai.SettlementProfessions;
+import com.settlement.mc.command.SettlementCommands;
 import com.settlement.mc.item.DebugWandItem;
 import com.settlement.mc.persistence.ChunkCatchUp;
 import com.settlement.mc.persistence.ChunkSoilAttachment;
@@ -57,6 +59,10 @@ public final class SettlementMod {
         NeoForge.EVENT_BUS.addListener(SettlementBrainInjector::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(ChunkCatchUp::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(ChunkCatchUp::onServerTick);
+        NeoForge.EVENT_BUS.addListener(SettlementConstructionQueue::onServerTick);
+        NeoForge.EVENT_BUS.addListener(SettlementConstructionQueue::onServerStopping);
+        NeoForge.EVENT_BUS.addListener(SettlementConstructionQueue::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(SettlementCommands::onRegisterCommands);
 
         LOGGER.info("Initializing {} ({})", MODID, modContainer.getModInfo().getVersion());
     }

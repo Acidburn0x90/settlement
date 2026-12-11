@@ -3,8 +3,11 @@ package com.settlement.mc.persistence;
 import com.mojang.serialization.DataResult;
 import com.settlement.sim.core.town.Household;
 import com.settlement.sim.core.town.Settlement;
+import com.settlement.sim.core.town.SettlementSite;
 import com.settlement.sim.core.town.SettlementStage;
 import com.settlement.sim.core.town.Stockpile;
+import com.settlement.sim.core.town.WfcTownGrid;
+import com.settlement.sim.core.town.WfcTownSolver;
 import com.settlement.sim.core.world.SimClock;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
@@ -272,6 +275,40 @@ class WorldLedgerSavedDataTest {
                 .getOrThrow();
         assertEquals(12_000L, restored.getLastSimulatedTick());
         assertThrows(IllegalArgumentException.class, () -> ledger.setLastSimulatedTick(-1L));
+    }
+
+    @Test
+    @DisplayName("SettlementSite WFC grids round-trip through Codec and support nearest lookup and removal")
+    void settlementSiteCodecLookupAndRemoval() {
+        WorldLedgerSavedData ledger = new WorldLedgerSavedData();
+        UUID id = UUID.randomUUID();
+        Settlement settlement = new Settlement(
+                id,
+                new SimClock(),
+                new Stockpile(1000L),
+                List.of(new Household(UUID.randomUUID(), 4, 0, 100L, 40L)),
+                777L
+        );
+        WfcTownGrid grid = WfcTownSolver.solve(5, 5, SettlementStage.CITY, 777L);
+        SettlementSite site = new SettlementSite(id, 100, 64, -200, grid);
+        ledger.putSettlement(settlement);
+        ledger.putSite(site);
+
+        Tag encoded = WorldLedgerSavedData.CODEC.encodeStart(NbtOps.INSTANCE, ledger).getOrThrow();
+        WorldLedgerSavedData restored = WorldLedgerSavedData.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
+
+        SettlementSite restoredSite = restored.getSite(id).orElseThrow();
+        assertEquals(100, restoredSite.centerX());
+        assertEquals(64, restoredSite.centerY());
+        assertEquals(-200, restoredSite.centerZ());
+        assertEquals(grid, restoredSite.grid());
+        assertTrue(restored.findNearestSite(110, -195, 20).isPresent());
+        assertTrue(restored.findNearestSite(200, -200, 20).isEmpty());
+
+        assertTrue(restored.removeSettlementAndSite(id));
+        assertTrue(restored.getSites().isEmpty());
+        assertTrue(restored.getSettlements().isEmpty());
+        assertFalse(restored.removeSettlementAndSite(id));
     }
 
     private static void assertCodecParseReturnsError(CompoundTag nbt, String caseName) {

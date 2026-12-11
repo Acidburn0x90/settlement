@@ -235,4 +235,35 @@ class SettlementTest {
                 () -> new Settlement(UUID.randomUUID(), new SimClock(), new Stockpile(100L), List.of(h1, h2), 1L)
         );
     }
+
+    @Test
+    @DisplayName("4-villager outpost organically matures workers and grows through VILLAGE, TOWN, CITY, and REGION")
+    void outpostOrganicallyGrowsAcrossAllStages() {
+        Stockpile stockpile = new Stockpile(50_000L);
+        stockpile.depositSeed(120L);
+        stockpile.depositCalories(600L);
+        Settlement outpost = new Settlement(
+                UUID.randomUUID(),
+                new SimClock(),
+                stockpile,
+                List.of(
+                        new Household(UUID.randomUUID(), 2, 0, 160L, 20L),
+                        new Household(UUID.randomUUID(), 2, 0, 160L, 20L)
+                ),
+                12345L
+        );
+
+        assertEquals(SettlementStage.HAMLET, outpost.getStage());
+        outpost.catchUpShifts(80L);
+        assertTrue(outpost.getStage().ordinal() >= SettlementStage.VILLAGE.ordinal(),
+                "Outpost should reach at least VILLAGE; pop=" + outpost.getTotalPopulation());
+
+        outpost.catchUpShifts(250L);
+        assertTrue(outpost.getStage().ordinal() >= SettlementStage.TOWN.ordinal(),
+                "Settlement should reach at least TOWN; pop=" + outpost.getTotalPopulation());
+
+        outpost.catchUpShifts(1200L);
+        assertEquals(SettlementStage.REGION, outpost.getStage(),
+                "Settlement should mature all the way to REGION; pop=" + outpost.getTotalPopulation());
+    }
 }
